@@ -2,7 +2,7 @@
 
 [English](README.md) · **Русский**
 
-Приложение на Lua для мода **OpenComputers** под сборку **GregTech: New Horizons 2.8.3**.
+Приложение на Lua для мода **OpenComputers** под сборку **GregTech: New Horizons 2.8.x и 2.9.x**.
 Показывает состояние энергобуферов на мониторе компьютера и в AR-очках одновременно.
 
 Слой данных и панель энергии написаны по исходникам модов, которые реально входят в 2.8.3 —
@@ -39,8 +39,9 @@
 
 ## Требования
 
-**Сборка:** GTNH 2.8.3 — GT5-Unofficial `5.09.51.482`, OpenComputers `1.11.20-GTNH`,
-Computronics `1.9.3-GTNH`.
+**Сборка:** GTNH 2.9.x — GT5-Unofficial `5.09.54.277`, OpenComputers `1.12.71-GTNH`,
+Computronics `1.9.13-GTNH` (ARGUS 2.6.0); либо GTNH 2.8.x — GT5-Unofficial `5.09.51.482`,
+OpenComputers `1.11.20-GTNH`, Computronics `1.9.3-GTNH` (ARGUS 2.5.5). Установщик спросит, какая.
 
 | Компонент | Зачем |
 |---|---|
@@ -56,10 +57,11 @@ Computronics `1.9.3-GTNH`.
 
 ```shell
 cd /home
-wget -f https://cdn.jsdelivr.net/gh/happyCat-dev/ARGUS@v2.5.5/setup.lua && setup
+wget -f https://cdn.jsdelivr.net/gh/happyCat-dev/ARGUS@v2.6.0/setup.lua && setup
 ```
 
-Установщик переберёт зеркала, скачает файлы в `/home/ARGUS` и предложит включить автозапуск.
+Сначала установщик спросит версию GTNH: **2.8.x** ставит ARGUS 2.5.5, **2.9.x** — ARGUS 2.6.0
+(без вопроса: `setup --gtnh=2.8` или `--gtnh=2.9`). Затем он переберёт зеркала, скачает файлы в `/home/ARGUS` и предложит включить автозапуск.
 Версия установленной сборки видна в правом нижнем углу приложения. Запуск вручную:
 `cd /home/ARGUS && init`.
 

@@ -2,7 +2,7 @@
 
 **English** · [Русский](README.ru.md)
 
-A Lua app for the **OpenComputers** mod on **GregTech: New Horizons 2.8.3**. Shows the state
+A Lua app for the **OpenComputers** mod on **GregTech: New Horizons 2.8.x and 2.9.x**. Shows the state
 of your energy buffers on the computer screen and in AR glasses at the same time.
 
 The data layer and energy panel are written against the mod sources that actually ship in
@@ -41,8 +41,9 @@ The data layer and energy panel are written against the mod sources that actuall
 
 ## Requirements
 
-**Modpack:** GTNH 2.8.3 — GT5-Unofficial `5.09.51.482`, OpenComputers `1.11.20-GTNH`,
-Computronics `1.9.3-GTNH`.
+**Modpack:** GTNH 2.9.x — GT5-Unofficial `5.09.54.277`, OpenComputers `1.12.71-GTNH`,
+Computronics `1.9.13-GTNH` (ARGUS 2.6.0); or GTNH 2.8.x — GT5-Unofficial `5.09.51.482`,
+OpenComputers `1.11.20-GTNH`, Computronics `1.9.3-GTNH` (ARGUS 2.5.5). The installer asks which.
 
 | Component | Why |
 |---|---|
@@ -58,10 +59,12 @@ In the OpenOS shell:
 
 ```shell
 cd /home
-wget -f https://cdn.jsdelivr.net/gh/happyCat-dev/ARGUS@v2.5.5/setup.lua && setup
+wget -f https://cdn.jsdelivr.net/gh/happyCat-dev/ARGUS@v2.6.0/setup.lua && setup
 ```
 
-The installer walks the mirrors, downloads the files into `/home/ARGUS`, and offers to enable
+The installer first asks which GTNH version the world runs — **2.8.x** installs ARGUS 2.5.5,
+**2.9.x** installs ARGUS 2.6.0 (skip the question with `setup --gtnh=2.8` or `--gtnh=2.9`).
+It then walks the mirrors, downloads the files into `/home/ARGUS`, and offers to enable
 autostart. The installed version is shown in the bottom-right corner of the app. Run manually
 with `cd /home/ARGUS && init`.
 

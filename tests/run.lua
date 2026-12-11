@@ -440,6 +440,129 @@ eq("battery buffer reads capacity", reading.capacity, 5678)
 eq("battery buffer reads input", reading.euIn, 12)
 eq("battery buffer reads output", reading.euOut, 34)
 
+-- GTNH 2.9 wire format ---------------------------------------------------------
+--
+-- Reconstructed from MTELapotronicSuperCapacitor.getInfoData() at GT5U
+-- 5.09.54.277: every line is "<lang key>\\<arg>\\<arg>", untranslated, because
+-- Computronics passes IGregTechDeviceInformation.encode() output straight through.
+-- NOT a live capture.
+local K29 = "kekztech.infodata.lapotronic_super_capacitor."
+local lsc29 = {
+    "kekztech.infodata.operational_data",
+    K29 .. "eu_stored\\\\18,446,744,073,709,551,616",
+    K29 .. "eu_stored\\\\1.84x10^19",
+    K29 .. "used_capacity\\\\81.44%",
+    K29 .. "total_capacity\\\\36,893,488,147,419,103,232",
+    K29 .. "total_capacity\\\\3.68x10^19",
+    K29 .. "passive_loss\\\\1,875",
+    K29 .. "eu_in\\\\0",
+    K29 .. "eu_out\\\\0",
+    K29 .. "avg_eu_in.sec\\\\32,768\\\\5",
+    K29 .. "avg_eu_out.sec\\\\1,000\\\\5",
+    K29 .. "avg_eu_in.min5\\\\77,311,372",
+    K29 .. "avg_eu_out.min5\\\\85,899,343",
+    K29 .. "avg_eu_in.hour1\\\\77,430,574",
+    K29 .. "avg_eu_out.hour1\\\\78,263,846",
+    K29 .. "time_to.empty\\\\81.44 days",
+    "kekztech.infodata.multi.maintenance_status.ok",
+    K29 .. "wireless_mode.enabled",
+    K29 .. "capacitors\\\\§cUHV§r\\\\4",
+    K29 .. "capacitors\\\\§cUEV§r\\\\0",
+    K29 .. "capacitors\\\\§cUIV§r\\\\0",
+    K29 .. "capacitors\\\\§cUMV§r\\\\0",
+    K29 .. "wireless_eu\\\\§c9,876,543,210",
+    K29 .. "wireless_eu\\\\§c9.876x10^9",
+}
+local lines29 = sensor.lines(proxy(lsc29))
+eq("2.9: a keyed line decodes to the 2.8 text", lines29[2], "EU Stored: 18,446,744,073,709,551,616 EU")
+eq("2.9: several arguments fill in order", lines29[10], "Avg EU IN: 32,768 (last 5 seconds)")
+eq("2.9: a bare key decodes", lines29[18], "Wireless mode: enabled")
+eq("2.9: an unknown key stays readable", sensor.decode("some.new.key\\\\42"), "some.new.key 42")
+eq("2.8 text passes through decode untouched", sensor.decode("EU Stored: 1,234 EU"), "EU Stored: 1,234 EU")
+
+eq("2.9: lsc is detected", lsc.detect(nil, lines29), 100)
+reading = lsc.read(proxy(lsc29), lines29)
+eq("2.9: lsc charge is exact past 2^63", reading.storedText, "18446744073709551616")
+eq("2.9: lsc capacity is exact", reading.capacityText, "36893488147419103232")
+eq("2.9: lsc input comes from the short average", reading.euIn, 32768)
+eq("2.9: lsc output", reading.euOut, 1000)
+eq("2.9: lsc passive loss", reading.passiveLoss, 1875)
+eq("2.9: lsc 5-minute input", reading.avg5mIn, 77311372)
+eq("2.9: lsc 1-hour output", reading.avg1hOut, 78263846)
+eq("2.9: lsc is online", reading.state, states.ONLINE)
+eq("2.9: wireless balance", reading.wireless.storedText, "9876543210")
+
+lsc29[17] = "kekztech.infodata.multi.maintenance_status.bad"
+eq("2.9: lsc flags maintenance",
+    lsc.read(proxy(lsc29), sensor.lines(proxy(lsc29))).state, states.PROBLEM)
+
+local buffer29 = {
+    "§9Battery Buffer§r",
+    "GT5U.infodata.battery_buffer.stored_items\\\\§a1,234§r\\\\§e5,678§r",
+    "GT5U.infodata.battery_buffer.average_input\\\\12",
+    "GT5U.infodata.battery_buffer.average_output\\\\34",
+}
+reading = batteryBuffer.read(proxy(buffer29), sensor.lines(proxy(buffer29)))
+eq("2.9: battery buffer splits stored from capacity", reading.stored, 1234)
+eq("2.9: battery buffer reads capacity", reading.capacity, 5678)
+eq("2.9: battery buffer reads output", reading.euOut, 34)
+
+-- 2.9 formats through gtnhlib: exponential past 1e12, decimal comma in some locales.
+eq("2.9: exponent with a decimal comma", sensor.amount("EU IN: 1,89e12 EU/t"), 1.89e12)
+eq("exponent with a decimal point still parses", sensor.amount("EU IN: 1.23e12 EU/t"), 1.23e12)
+
+-- 2.9's OpenComputers adds its own LSC driver, which may name the component.
+fakeComponents["lsc29"] = proxy(lsc29)
+fakeTypes["lsc29"] = "lsc"
+eq("2.9: a component named 'lsc' is read as an LSC",
+    require("core.sources").read({address = "lsc29"}).kind, "lsc")
+fakeComponents["lsc29"], fakeTypes["lsc29"] = nil, nil
+
+-- setup.lua: GTNH version choice ----------------------------------------------
+--
+-- Runs the real installer against stubs and reports which ref it tried to
+-- download first. Every fetch "fails", so it stops at mirror selection.
+local function installerRef(commandLine, typed)
+    local firstUrl
+    package.loaded["shell"] = {
+        parse = function(...)
+            local args, options = {}, {}
+            for _, word in ipairs({...}) do
+                local key, value = word:match("^%-%-([^=]+)=?(.*)$")
+                if key then options[key] = (value ~= "") and value or true
+                else args[#args + 1] = word end
+            end
+            return args, options
+        end,
+        execute = function(command)
+            firstUrl = firstUrl or command
+            return false
+        end,
+    }
+    local component = require("component")
+    local saved = {component.isAvailable, print, io.write, io.read, io.stderr}
+    component.isAvailable = function() return true end
+    print, io.write, io.stderr = function() end, function() end, {write = function() end}
+    io.read = function() return typed end
+    local words = {}
+    for word in commandLine:gmatch("%S+") do words[#words + 1] = word end
+    local ok, err = pcall(assert(loadfile("setup.lua")), table.unpack(words))
+    component.isAvailable, print, io.write, io.read, io.stderr = table.unpack(saved)
+    package.loaded["shell"] = nil
+    if not ok then return "error: " .. tostring(err) end
+    return firstUrl and firstUrl:match("@([^/]+)/") or nil
+end
+
+eq("setup: answering 1 installs the 2.8 line", installerRef("", "1"), "v2.5.5")
+eq("setup: answering 2 installs the 2.9 line", installerRef("", "2"), "v2.6.0")
+eq("setup: Enter defaults to 2.9", installerRef("", ""), "v2.6.0")
+eq("setup: typing the game version works too", installerRef("", "2.8.4"), "v2.5.5")
+eq("setup: --gtnh=2.8 skips the question", installerRef("--gtnh=2.8", nil), "v2.5.5")
+eq("setup: an explicit ref wins and asks nothing", installerRef("--yes v2.7.0", "1"), "v2.7.0")
+eq("setup: a bad --gtnh downloads nothing", installerRef("--gtnh=3.0", nil), nil)
+eq("setup: the 2.9 line is the version in this tree",
+    installerRef("--gtnh=2.9", nil), "v" .. dofile("version.lua"))
+
 -- ring -----------------------------------------------------------------------
 
 local ring = require("core.ring")

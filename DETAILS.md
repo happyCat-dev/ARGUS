@@ -34,6 +34,22 @@ against the tags from the
 | Computronics | `1.9.3-GTNH` |
 | OCGlasses | `1.6.1-GTNH` |
 
+**GTNH 2.9** (manifest `2.9.2`: GT5-Unofficial `5.09.54.277`, OpenComputers `1.12.71-GTNH`,
+Computronics `1.9.13-GTNH`, OCGlasses `1.6.9-GTNH`) is supported from ARGUS 2.6.0. What changed
+for this app:
+
+- **Sensor lines are lang keys, not text.** The LSC and the battery buffer now return
+  `IGregTechDeviceInformation.encode()` output — `key\\arg1\\arg2` (two backslashes) — meant
+  for the client to translate, and Computronics passes it to Lua as is. `sensor.decode` maps
+  the keys back to the en_US text, which equals the 2.8 format, so one parser serves both. A
+  key missing from its table decodes to `key arg1 arg2`. Generic multiblocks still send text.
+- **`formatNumber` goes exponential past 1e12** (`1.23e12`, or `1,23e12` in some locales).
+- **OpenComputers has its own `DriverLSC`** (`getStoredEUString`, `getEUCapacityString`) at the
+  same name priority as Computronics, so an LSC may show up as component `lsc` instead of
+  `gt_machine`. ARGUS still reads the sensor, which is exact in both versions.
+- The AE2 driver was generalised to `IAEStack` (crafting lists may contain fluids); the fields
+  ARGUS reads (`name`, `label`, `size`, `amount`) are unchanged. OCGlasses only added signals.
+
 ## OpenComputers gotchas — each cost a debugging session
 
 **Proxy methods are callable TABLES, not functions.** `machine.lua:1366`:
@@ -268,7 +284,7 @@ the numbers diverge, capture `tools/sensordump.lua` and open an issue.
 ### Release
 
 1. `version.lua` → new version
-2. `setup.lua`: `BRANCH` and `EXPECTED_VERSION` → the same version
+2. `setup.lua`: the `2.9` entry of `RELEASES` → the same version
 3. README: install links
 4. Tests + `luac -p`
 5. Commit, `git tag -a vX.Y.Z`, push the branch and the tag

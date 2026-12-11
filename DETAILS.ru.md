@@ -32,6 +32,22 @@ GTNH `master` в GitHub — это уже 2.9-dev, и там **другие фо
 | Computronics | `1.9.3-GTNH` |
 | OCGlasses | `1.6.1-GTNH` |
 
+**GTNH 2.9** (манифест `2.9.2`: GT5-Unofficial `5.09.54.277`, OpenComputers `1.12.71-GTNH`,
+Computronics `1.9.13-GTNH`, OCGlasses `1.6.9-GTNH`) поддерживается с ARGUS 2.6.0. Что изменилось
+для приложения:
+
+- **Строки сенсора — ключи локализации, а не текст.** LSC и Battery Buffer отдают результат
+  `IGregTechDeviceInformation.encode()` — `ключ\\арг1\\арг2` (два обратных слэша) — в расчёте
+  на перевод на клиенте, а Computronics передаёт это в Lua как есть. `sensor.decode` возвращает
+  ключам текст en_US, совпадающий с форматом 2.8, поэтому парсер один на обе версии. Ключ,
+  которого нет в таблице, превращается в `ключ арг1 арг2`. Обычные мультиблоки шлют текст.
+- **`formatNumber` переходит на экспоненту выше 1e12** (`1.23e12`, в части локалей `1,23e12`).
+- **В OpenComputers появился свой `DriverLSC`** (`getStoredEUString`, `getEUCapacityString`) с тем
+  же приоритетом имени, что у Computronics, поэтому LSC может называться `lsc`, а не
+  `gt_machine`. ARGUS по-прежнему читает сенсор — он точен в обеих версиях.
+- Драйвер AE2 обобщён до `IAEStack` (в списках крафта бывают жидкости); поля, которые читает
+  ARGUS (`name`, `label`, `size`, `amount`), не изменились. В OCGlasses только добавились сигналы.
+
 ## Грабли OpenComputers — каждая стоила отладки
 
 **Методы прокси — вызываемые ТАБЛИЦЫ, а не функции.** `machine.lua:1366`:
@@ -260,7 +276,7 @@ lua tests/preview.lua [dashboard|buffers|glasses|crafting|network|stock]  # UI �
 ### Релиз
 
 1. `version.lua` → новая версия
-2. `setup.lua`: `BRANCH` и `EXPECTED_VERSION` → та же версия
+2. `setup.lua`: запись `2.9` в `RELEASES` → та же версия
 3. README: ссылки установки
 4. Тесты + `luac -p`
 5. Коммит, `git tag -a vX.Y.Z`, push ветки и тега

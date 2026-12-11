@@ -1,6 +1,6 @@
 -- ARGUS installer.
 --
---   wget -f https://cdn.jsdelivr.net/gh/happyCat-dev/ARGUS@v2.5.5/setup.lua && setup
+--   wget -f https://cdn.jsdelivr.net/gh/happyCat-dev/ARGUS@v2.6.0/setup.lua && setup
 --
 -- Note the `&&`: without it, a failed wget leaves the PREVIOUS setup.lua in
 -- place and `setup` cheerfully runs that instead, installing whatever ref that
@@ -37,11 +37,18 @@ local shell = require("shell")
 -- Use --branch=<commit-sha> to install an exact revision (also immutable).
 -- Use --branch=main only to test unreleased code.
 local REPO = "happyCat-dev/ARGUS"
-local BRANCH = "v2.5.5"
 
--- What this installer expects to find on disk afterwards. Checked at the end so
--- a stale mirror is reported instead of passing as a clean install.
-local EXPECTED_VERSION = "2.5.5"
+-- One release line per game version. GTNH 2.9 changed what GregTech sensors
+-- send (lang keys instead of text); 2.5.5 is the last build written against
+-- 2.8 only. The installer asks which one the world runs, or takes --gtnh=2.8 /
+-- --gtnh=2.9. An explicit --branch (the in-app updater passes one) skips the
+-- question. Both tags ship the same file list — split FILES if that changes.
+local RELEASES = {
+    ["2.8"] = {tag = "v2.5.5", version = "2.5.5"},
+    ["2.9"] = {tag = "v2.6.0", version = "2.6.0"},
+}
+local DEFAULT_GTNH = "2.9"
+local BRANCH = RELEASES[DEFAULT_GTNH].tag
 
 local INSTALL_DIR = "/home/ARGUS"
 
@@ -106,7 +113,30 @@ local FILES = {
 
 local args, options = shell.parse(...)
 local repo = options.repo or REPO
-local branch = options.branch or args[1] or BRANCH
+local explicitBranch = options.branch or args[1]
+
+local gtnh
+if options.gtnh then
+    gtnh = tostring(options.gtnh):match("^2%.[89]")
+    if not gtnh then
+        io.stderr:write("Unknown --gtnh=" .. tostring(options.gtnh) .. " (use 2.8 or 2.9).\n")
+        return
+    end
+elseif not explicitBranch and not options.yes then
+    print("Which GTNH version does this world run?")
+    print("  1) 2.8.x  -> ARGUS " .. RELEASES["2.8"].version)
+    print("  2) 2.9.x  -> ARGUS " .. RELEASES["2.9"].version)
+    io.write("Choice [2]: ")
+    local answer = io.read() or ""
+    gtnh = (answer:match("^%s*1") or answer:find("2.8", 1, true)) and "2.8" or "2.9"
+end
+local release = RELEASES[gtnh or DEFAULT_GTNH]
+local branch = explicitBranch or release.tag
+
+-- What this installer expects to find on disk afterwards. Checked at the end so
+-- a stale mirror is reported instead of passing as a clean install.
+local EXPECTED_VERSION = explicitBranch and explicitBranch:match("^v(%d+%.%d+%.%d+)$")
+    or release.version
 
 if not component.isAvailable("internet") then
     io.stderr:write("An Internet Card is required to install ARGUS.\n")

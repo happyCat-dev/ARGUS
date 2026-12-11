@@ -14,7 +14,7 @@ local util = require("core.util")
 local energyContainer = {
     kind = "gt",
     label = "GregTech Energy Container",
-    componentTypes = {"gt_machine", "gt_energyContainer"},
+    componentTypes = {"gt_machine", "gt_energyContainer", "gt_energycontainer", "lsc"},
 }
 
 function energyContainer.detect(proxy)

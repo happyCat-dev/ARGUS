@@ -18,7 +18,9 @@ local util = require("core.util")
 local lsc = {
     kind = "lsc",
     label = "Lapotronic Supercapacitor",
-    componentTypes = {"gt_machine"},
+    -- "lsc": GTNH 2.9's OpenComputers ships its own DriverLSC at the same name
+    -- priority as Computronics' gt_machine, so either name can win.
+    componentTypes = {"gt_machine", "lsc"},
 }
 
 function lsc.detect(proxy, lines)

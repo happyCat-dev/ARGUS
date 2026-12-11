@@ -23,7 +23,9 @@ local adapters = {
     require("core.sources.lsc"),
     require("core.sources.batterybuffer"),
     require("core.sources.ic2"),
-    require("core.sources.energycontainer"),
+    -- Parenthesised: on Lua 5.4+ require returns two values, and as the last
+    -- item of a constructor the second (the file path) would become an adapter.
+    (require("core.sources.energycontainer")),
 }
 
 sources.adapters = adapters

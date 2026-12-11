@@ -5,7 +5,8 @@
 -- lines came back" heuristic; that breaks whenever an addon inserts a line and
 -- it silently produced garbage rather than failing. Labels degrade to nil.
 --
--- Format notes for GTNH 2.8.3 (GT5U 5.09.51.482), which drive the parsing here:
+-- Format notes for GTNH 2.8.3 (GT5U 5.09.51.482), which drive the parsing here
+-- (2.9 sends keys instead of text — see sensor.decode, which restores this form):
 --   * lines arrive already localised and contain § colour codes
 --   * numbers use NumberFormat, so the group separator is locale-dependent
 --   * several values appear twice: once with separators ("1,234,567") and once
@@ -19,6 +20,64 @@ local util = require("core.util")
 
 local sensor = {}
 
+-- GTNH 2.9 (GT5U 5.09.54.x): getInfoData() no longer returns finished text for
+-- the LSC and the battery buffer. IGregTechDeviceInformation.encode() emits
+--     <lang key>\\<arg1>\\<arg2>...
+-- (two backslashes between parts) for the CLIENT to translate, and Computronics
+-- hands that to Lua untouched — so no label ever matched and every LSC fell
+-- through to the generic adapter. The en_US formats below are the ones from that
+-- GT5U tag and equal the 2.8 text, so decoding back to it keeps one parser for
+-- both game versions. 2.8 lines carry no key and pass through unchanged.
+local K = "kekztech.infodata.lapotronic_super_capacitor."
+local FORMATS = {
+    ["kekztech.infodata.operational_data"] = "Operational Data:",
+    ["kekztech.infodata.multi.maintenance_status"] = "Maintenance Status: %s",
+    ["kekztech.infodata.multi.maintenance_status.ok"] = "Maintenance Status: Working perfectly",
+    ["kekztech.infodata.multi.maintenance_status.bad"] = "Maintenance Status: Has Problems",
+    [K .. "eu_stored"] = "EU Stored: %s EU",
+    [K .. "used_capacity"] = "Used Capacity: %s",
+    [K .. "total_capacity"] = "Total Capacity: %s EU",
+    [K .. "passive_loss"] = "Passive Loss: %s EU/t",
+    [K .. "eu_in"] = "EU IN: %s EU/t",
+    [K .. "eu_out"] = "EU OUT: %s EU/t",
+    [K .. "avg_eu_in.sec"] = "Avg EU IN: %s (last %d seconds)",
+    [K .. "avg_eu_out.sec"] = "Avg EU OUT: %s (last %d seconds)",
+    [K .. "avg_eu_in.min5"] = "Avg EU IN: %s (last 5 minutes)",
+    [K .. "avg_eu_out.min5"] = "Avg EU OUT: %s (last 5 minutes)",
+    [K .. "avg_eu_in.hour1"] = "Avg EU IN: %s (last 1 hour)",
+    [K .. "avg_eu_out.hour1"] = "Avg EU OUT: %s (last 1 hour)",
+    [K .. "time_to.full"] = "Time to Full: %s",
+    [K .. "time_to.sth"] = "Time to Something: Infinite years",
+    [K .. "time_to.empty"] = "Time to Empty: %s",
+    [K .. "wireless_mode"] = "Wireless mode: %s",
+    [K .. "wireless_mode.enabled"] = "Wireless mode: enabled",
+    [K .. "wireless_mode.disabled"] = "Wireless mode: disabled",
+    [K .. "capacitors"] = "%s Capacitors detected: %d",
+    [K .. "wireless_eu"] = "Total wireless EU: %s EU",
+    ["GT5U.infodata.battery_buffer.stored_items"] = "Stored Items: %s EU / %s EU",
+    ["GT5U.infodata.battery_buffer.average_input"] = "Average input: %s EU/t",
+    ["GT5U.infodata.battery_buffer.average_output"] = "Average output: %s EU/t",
+}
+
+local SEPARATOR = "\\\\" -- two literal backslashes; "\\" is not magic in Lua patterns
+
+function sensor.decode(line)
+    if not FORMATS[line] and not line:find(SEPARATOR, 1, true) then return line end
+    local parts = {}
+    for part in (line .. SEPARATOR):gmatch("(.-)" .. SEPARATOR) do
+        parts[#parts + 1] = part
+    end
+    local format = FORMATS[parts[1]]
+    -- A key this table does not know: keep it readable (and visible in
+    -- sensordump) rather than guess a label.
+    if not format then return table.concat(parts, " ") end
+    local index = 1
+    return (format:gsub("%%[sd]", function()
+        index = index + 1
+        return parts[index] or ""
+    end))
+end
+
 -- Read and normalise sensor lines. Returns an array of colour-stripped strings,
 -- or nil if the component does not answer.
 function sensor.lines(proxy)
@@ -31,7 +90,7 @@ function sensor.lines(proxy)
     local lines = {}
     for i = 1, (raw.n or #raw) do
         local line = raw[i]
-        lines[i] = (type(line) == "string") and parser.stripColors(line) or ""
+        lines[i] = (type(line) == "string") and sensor.decode(parser.stripColors(line)) or ""
     end
     return lines
 end
@@ -85,7 +144,10 @@ function sensor.amount(line)
     local negative = body:match("%-%s*[%d.]") ~= nil
 
     if looksScientific(body) then
-        local mantissa, exponent = body:match("([%d.]+)%s*[eE]%s*%+?%s*(%d+)")
+        -- 2.9's formatNumber goes exponential past 1e12 and honours the server
+        -- locale, so the mantissa can be "1,89".
+        local mantissa, exponent = body:match("([%d.,]+)%s*[eE]%s*%+?%s*(%d+)")
+        if mantissa then mantissa = mantissa:gsub(",", ".") end
         if not mantissa then
             mantissa, exponent = body:match("([%d.]+)%s*[xX]%s*10%s*%^%s*(%-?%d+)")
         end

@@ -7,6 +7,23 @@ Versions before 2.4.0 were released 2026-07-16; 2.5.0 — 2026-07-24; 2.5.1 — 
 
 ---
 
+## 2.6.0 — GTNH 2.9
+
+GTNH 2.9 stopped sending finished text from GregTech sensors: the LSC and the battery buffer
+now return lang keys with arguments (`key\\arg\\arg`). No label matched any more, so an LSC
+was read through the generic adapter — no exact charge, no averages, no wireless view.
+
+- Sensor lines are decoded back to the 2.8 text before parsing; 2.8 lines pass through, so
+  this build still works on 2.8.
+- An LSC is also accepted under the component name `lsc` (OpenComputers' new driver).
+- Exponents with a decimal comma (`1,89e12`) parse correctly.
+- **The installer asks for the GTNH version**: 2.8.x installs 2.5.5, 2.9.x installs 2.6.0.
+  `--gtnh=2.8` / `--gtnh=2.9` answers in advance; an in-app update is not asked.
+
+Checked against mod sources at the 2.9.2 tags, not in a live 2.9 world.
+
+---
+
 ## 2.5.5 — updating from Settings without extra keystrokes
 
 Previously "Update now" dropped into the installer, which asked `Y/n` about autostart and
