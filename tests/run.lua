@@ -554,14 +554,20 @@ local function installerRef(commandLine, typed)
 end
 
 eq("setup: answering 1 installs the 2.8 line", installerRef("", "1"), "v2.5.5")
-eq("setup: answering 2 installs the 2.9 line", installerRef("", "2"), "v2.6.0")
-eq("setup: Enter defaults to 2.9", installerRef("", ""), "v2.6.0")
+eq("setup: answering 2 installs the 2.9 line", installerRef("", "2"), "v" .. dofile("version.lua"))
+eq("setup: Enter defaults to 2.9", installerRef("", ""), "v" .. dofile("version.lua"))
 eq("setup: typing the game version works too", installerRef("", "2.8.4"), "v2.5.5")
 eq("setup: --gtnh=2.8 skips the question", installerRef("--gtnh=2.8", nil), "v2.5.5")
 eq("setup: an explicit ref wins and asks nothing", installerRef("--yes v2.7.0", "1"), "v2.7.0")
 eq("setup: a bad --gtnh downloads nothing", installerRef("--gtnh=3.0", nil), nil)
 eq("setup: the 2.9 line is the version in this tree",
     installerRef("--gtnh=2.9", nil), "v" .. dofile("version.lua"))
+
+-- A Dual Interface is named "fluid_interface" on GTNH 2.9 (live `components` dump).
+fakeTypes["dual-interface"] = "fluid_interface"
+eq("2.9: a Dual Interface is found as an ME component",
+    require("core.craft").discover()[1].kind, "fluid_interface")
+fakeTypes["dual-interface"] = nil
 
 -- ring -----------------------------------------------------------------------
 

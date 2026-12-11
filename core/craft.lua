@@ -30,7 +30,11 @@ craft.__index = craft
 
 -- Component types carrying the NetworkControl trait. An Adapter next to either
 -- block sees the whole network, so whichever the user has is fine.
-craft.COMPONENT_TYPES = {"me_controller", "me_interface"}
+--
+-- "fluid_interface": on GTNH 2.9 OpenComputers gained its own AE2FluidCraft
+-- driver, which names a Dual Interface at priority 6 — above me_interface's 5.
+-- The block is still a TileInterface, so the same network getters are merged in.
+craft.COMPONENT_TYPES = {"me_controller", "me_interface", "fluid_interface"}
 
 craft.CRAFTING = "CRAFTING"  -- work is being dispatched to machines
 craft.STALLED  = "STALLED"   -- busy, but nothing has moved for too long

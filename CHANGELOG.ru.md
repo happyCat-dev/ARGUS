@@ -7,6 +7,14 @@
 
 ---
 
+## 2.6.1 — ME через Dual Interface на GTNH 2.9
+
+В 2.9 OpenComputers называет Dual Interface из AE2FluidCraft `fluid_interface`, а не
+`me_interface`, поэтому ME-сеть не находилась вовсе — ни страницы крафтов, ни стока.
+ARGUS теперь ищет и это имя. Найдено по живому выводу `components`.
+
+---
+
 ## 2.6.0 — GTNH 2.9
 
 В GTNH 2.9 сенсоры GregTech перестали отдавать готовый текст: LSC и Battery Buffer возвращают

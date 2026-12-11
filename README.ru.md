@@ -40,7 +40,7 @@
 ## Требования
 
 **Сборка:** GTNH 2.9.x — GT5-Unofficial `5.09.54.277`, OpenComputers `1.12.71-GTNH`,
-Computronics `1.9.13-GTNH` (ARGUS 2.6.0); либо GTNH 2.8.x — GT5-Unofficial `5.09.51.482`,
+Computronics `1.9.13-GTNH` (ARGUS 2.6.1); либо GTNH 2.8.x — GT5-Unofficial `5.09.51.482`,
 OpenComputers `1.11.20-GTNH`, Computronics `1.9.3-GTNH` (ARGUS 2.5.5). Установщик спросит, какая.
 
 | Компонент | Зачем |
@@ -57,10 +57,10 @@ OpenComputers `1.11.20-GTNH`, Computronics `1.9.3-GTNH` (ARGUS 2.5.5). Уста�
 
 ```shell
 cd /home
-wget -f https://cdn.jsdelivr.net/gh/happyCat-dev/ARGUS@v2.6.0/setup.lua && setup
+wget -f https://cdn.jsdelivr.net/gh/happyCat-dev/ARGUS@v2.6.1/setup.lua && setup
 ```
 
-Сначала установщик спросит версию GTNH: **2.8.x** ставит ARGUS 2.5.5, **2.9.x** — ARGUS 2.6.0
+Сначала установщик спросит версию GTNH: **2.8.x** ставит ARGUS 2.5.5, **2.9.x** — ARGUS 2.6.1
 (без вопроса: `setup --gtnh=2.8` или `--gtnh=2.9`). Затем он переберёт зеркала, скачает файлы в `/home/ARGUS` и предложит включить автозапуск.
 Версия установленной сборки видна в правом нижнем углу приложения. Запуск вручную:
 `cd /home/ARGUS && init`.

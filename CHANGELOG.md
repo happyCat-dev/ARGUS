@@ -7,6 +7,14 @@ Versions before 2.4.0 were released 2026-07-16; 2.5.0 — 2026-07-24; 2.5.1 — 
 
 ---
 
+## 2.6.1 — ME through a Dual Interface on GTNH 2.9
+
+On 2.9 OpenComputers names an AE2FluidCraft Dual Interface `fluid_interface` instead of
+`me_interface`, so the ME network was not found at all — no crafting page, no stock.
+ARGUS now looks for that name too. Found from a live `components` dump.
+
+---
+
 ## 2.6.0 — GTNH 2.9
 
 GTNH 2.9 stopped sending finished text from GregTech sensors: the LSC and the battery buffer

@@ -1,6 +1,6 @@
 -- ARGUS installer.
 --
---   wget -f https://cdn.jsdelivr.net/gh/happyCat-dev/ARGUS@v2.6.0/setup.lua && setup
+--   wget -f https://cdn.jsdelivr.net/gh/happyCat-dev/ARGUS@v2.6.1/setup.lua && setup
 --
 -- Note the `&&`: without it, a failed wget leaves the PREVIOUS setup.lua in
 -- place and `setup` cheerfully runs that instead, installing whatever ref that
@@ -45,7 +45,7 @@ local REPO = "happyCat-dev/ARGUS"
 -- question. Both tags ship the same file list — split FILES if that changes.
 local RELEASES = {
     ["2.8"] = {tag = "v2.5.5", version = "2.5.5"},
-    ["2.9"] = {tag = "v2.6.0", version = "2.6.0"},
+    ["2.9"] = {tag = "v2.6.1", version = "2.6.1"},
 }
 local DEFAULT_GTNH = "2.9"
 local BRANCH = RELEASES[DEFAULT_GTNH].tag
